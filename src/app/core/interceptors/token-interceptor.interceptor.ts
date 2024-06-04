@@ -23,7 +23,11 @@ export class TokenInterceptor implements HttpInterceptor {
 
     const token = this.jwtService.getToken();
 
-    if (token) {
+    if (
+      !request.url.includes('signup') &&
+      !request.url.includes('login') &&
+      token
+    ) {
       headersConfig = { ...headersConfig, Authorization: `Bearer ${token}` };
     }
 
