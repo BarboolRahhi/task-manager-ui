@@ -1,10 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
-import {
-  UntypedFormBuilder,
-  UntypedFormGroup,
-  Validators,
-} from '@angular/forms';
+import { UntypedFormBuilder, UntypedFormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Observable, of } from 'rxjs';
@@ -18,11 +14,25 @@ import {
 } from 'src/app/core/services/project.service';
 import { MenuItem } from 'src/app/shared/Utils/menu-item';
 import { BreadcrumbItem } from '../../../shared/components/breadcrumb-navbar/breadcrumb-item';
+import { FormFieldComponent } from '../../../shared/components/form-field/form-field.component';
+import { ProjectItemComponent } from '../../../shared/components/project-item/project-item.component';
+import { AsyncPipe } from '@angular/common';
+import { ButtonComponent } from '../../../shared/components/button/button.component';
+import { BreadcrumbNavbarComponent } from '../../../shared/components/breadcrumb-navbar/breadcrumb-navbar.component';
 
 @Component({
-  selector: 'app-project-list',
-  templateUrl: './project-list.component.html',
-  styleUrls: ['./project-list.component.scss'],
+    selector: 'app-project-list',
+    templateUrl: './project-list.component.html',
+    styleUrls: ['./project-list.component.scss'],
+    standalone: true,
+    imports: [
+    BreadcrumbNavbarComponent,
+    ButtonComponent,
+    ProjectItemComponent,
+    ReactiveFormsModule,
+    FormFieldComponent,
+    AsyncPipe
+],
 })
 export class ProjectListComponent implements OnInit {
   readonly breadcrumbItems: BreadcrumbItem[] = [

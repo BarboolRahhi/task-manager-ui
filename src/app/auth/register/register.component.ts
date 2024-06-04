@@ -1,11 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import {
-  AbstractControl,
-  UntypedFormBuilder,
-  UntypedFormControl,
-  UntypedFormGroup,
-  Validators,
-} from '@angular/forms';
+import { AbstractControl, UntypedFormBuilder, UntypedFormControl, UntypedFormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { catchError, map, startWith } from 'rxjs/operators';
@@ -15,11 +9,28 @@ import { MessageResponse } from 'src/app/core/models/message-response';
 import { SignupRequest } from 'src/app/core/models/signup-request';
 import { AuthService } from 'src/app/core/services/auth.service';
 import Validation from 'src/app/shared/Utils/validation';
+import { ButtonComponent } from '../../shared/components/button/button.component';
+import { FieldErrorComponent } from '../../shared/components/field-error/field-error.component';
+import { NgClass, AsyncPipe } from '@angular/common';
+import { FormFieldComponent } from '../../shared/components/form-field/form-field.component';
+import { RouterLink } from '@angular/router';
+import { LogoComponent } from '../../shared/components/logo/logo.component';
 
 @Component({
-  selector: 'app-register',
-  templateUrl: './register.component.html',
-  styleUrls: ['./register.component.scss'],
+    selector: 'app-register',
+    templateUrl: './register.component.html',
+    styleUrls: ['./register.component.scss'],
+    standalone: true,
+    imports: [
+    LogoComponent,
+    RouterLink,
+    ReactiveFormsModule,
+    FormFieldComponent,
+    NgClass,
+    FieldErrorComponent,
+    ButtonComponent,
+    AsyncPipe
+],
 })
 export class RegisterComponent implements OnInit {
   private loadingSubject = new BehaviorSubject<boolean>(false);

@@ -1,12 +1,11 @@
-import {
-  CdkDragDrop,
-  moveItemInArray,
-  transferArrayItem,
-} from '@angular/cdk/drag-drop';
+import { CdkDragDrop, moveItemInArray, transferArrayItem, CdkDropListGroup, CdkDropList, CdkDrag, CdkDragPlaceholder } from '@angular/cdk/drag-drop';
 import { Component, OnInit } from '@angular/core';
 import { BreadcrumbItem } from '../../shared/components/breadcrumb-navbar/breadcrumb-item';
 import { TaskService } from '../../core/services/task.service';
 import { Task } from '../../core/models/task';
+import { NgClass, DatePipe } from '@angular/common';
+import { ButtonComponent } from '../../shared/components/button/button.component';
+import { BreadcrumbNavbarComponent } from '../../shared/components/breadcrumb-navbar/breadcrumb-navbar.component';
 
 interface BoardColumn<T> {
   id: string;
@@ -16,9 +15,20 @@ interface BoardColumn<T> {
 }
 
 @Component({
-  selector: 'app-task-board',
-  templateUrl: './task-board.component.html',
-  styleUrls: ['./task-board.component.scss'],
+    selector: 'app-task-board',
+    templateUrl: './task-board.component.html',
+    styleUrls: ['./task-board.component.scss'],
+    standalone: true,
+    imports: [
+    BreadcrumbNavbarComponent,
+    ButtonComponent,
+    NgClass,
+    CdkDropListGroup,
+    CdkDropList,
+    CdkDrag,
+    CdkDragPlaceholder,
+    DatePipe
+],
 })
 export class TaskBoardComponent implements OnInit {
   readonly breadcrumbItems: BreadcrumbItem[] = [

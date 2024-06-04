@@ -15,7 +15,7 @@
           [formGroup]="loginForm"
           class="row gap-4 p-3"
           (ngSubmit)="onSubmitHandler()"
-        >
+          >
           <app-form-field label="Email">
             <input
               type="email"
@@ -23,14 +23,14 @@
               [ngClass]="invalidClass('email')"
               id="email"
               formControlName="email"
-            />
+              />
             <app-field-error [isInvalid]="isInvaild('email')">
-              <ng-container *ngIf="form.email.errors?.required">
+              @if (form.email.errors?.required) {
                 Email is required
-              </ng-container>
-              <ng-container *ngIf="form.email.errors?.email">
+              }
+              @if (form.email.errors?.email) {
                 Email is invalid
-              </ng-container>
+              }
             </app-field-error>
           </app-form-field>
 
@@ -41,14 +41,14 @@
               [ngClass]="invalidClass('password')"
               id="password"
               formControlName="password"
-            />
+              />
             <app-field-error [isInvalid]="isInvaild('password')">
-              <ng-container *ngIf="form.password.errors?.required">
+              @if (form.password.errors?.required) {
                 Password is required
-              </ng-container>
-              <ng-container *ngIf="form.password.errors?.minlength">
+              }
+              @if (form.password.errors?.minlength) {
                 Password must be at least 8 characters
-              </ng-container>
+              }
             </app-field-error>
           </app-form-field>
 
@@ -58,7 +58,7 @@
             class="full"
             [loading]="isLoading$ | async"
             [disabled]="loginForm.invalid"
-          >
+            >
             Log in
           </app-button>
         </form>

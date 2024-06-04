@@ -1,12 +1,12 @@
 import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { BreadcrumbItem } from './breadcrumb-item';
 import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'rb-breadcrumb-navbar',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [RouterModule],
   template: `
     <div class="row">
       <div class="col col-md-6">
@@ -15,27 +15,29 @@ import { RouterModule } from '@angular/router';
       <div class="col col-md-6 d-flex justify-content-end subtitle-font-size">
         <nav aria-label="breadcrumb">
           <ol class="breadcrumb">
-            <li
-              class="breadcrumb-item"
-              [class.active]="!item.isActive"
-              *ngFor="let item of breadcrumbItems"
-            >
-              <a
-                *ngIf="item.isActive"
-                class="text-decoration-none text-primary"
-                [routerLink]="item.link"
-              >
-                {{ item.name }}
-              </a>
-              <ng-container *ngIf="!item.isActive">
-                {{ item.name }}
-              </ng-container>
-            </li>
+            @for (item of breadcrumbItems; track item) {
+              <li
+                class="breadcrumb-item"
+                [class.active]="!item.isActive"
+                >
+                @if (item.isActive) {
+                  <a
+                    class="text-decoration-none text-primary"
+                    [routerLink]="item.link"
+                    >
+                    {{ item.name }}
+                  </a>
+                }
+                @if (!item.isActive) {
+                  {{ item.name }}
+                }
+              </li>
+            }
           </ol>
         </nav>
       </div>
     </div>
-  `,
+    `,
   styleUrls: ['./breadcrumb-navbar.component.scss'],
 })
 export class BreadcrumbNavbarComponent {

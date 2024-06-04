@@ -1,19 +1,30 @@
 import { Component, OnInit } from '@angular/core';
-import {
-  AbstractControl,
-  UntypedFormBuilder,
-  UntypedFormControl,
-  UntypedFormGroup,
-  Validators,
-} from '@angular/forms';
+import { AbstractControl, UntypedFormBuilder, UntypedFormControl, UntypedFormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject } from 'rxjs';
 import { AuthService } from 'src/app/core/services/auth.service';
+import { ButtonComponent } from '../../shared/components/button/button.component';
+import { FieldErrorComponent } from '../../shared/components/field-error/field-error.component';
+import { NgClass, AsyncPipe } from '@angular/common';
+import { FormFieldComponent } from '../../shared/components/form-field/form-field.component';
+import { RouterLink } from '@angular/router';
+import { LogoComponent } from '../../shared/components/logo/logo.component';
 
 @Component({
-  selector: 'app-login',
-  templateUrl: './login.component.html',
-  styleUrls: ['./login.component.scss'],
+    selector: 'app-login',
+    templateUrl: './login.component.html',
+    styleUrls: ['./login.component.scss'],
+    standalone: true,
+    imports: [
+    LogoComponent,
+    RouterLink,
+    ReactiveFormsModule,
+    FormFieldComponent,
+    NgClass,
+    FieldErrorComponent,
+    ButtonComponent,
+    AsyncPipe
+],
 })
 export class LoginComponent implements OnInit {
   private loadingSubject = new BehaviorSubject<boolean>(false);

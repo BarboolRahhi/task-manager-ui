@@ -8,8 +8,8 @@ describe('TaskBoardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ TaskBoardComponent ]
-    })
+    imports: [TaskBoardComponent]
+})
     .compileComponents();
 
     fixture = TestBed.createComponent(TaskBoardComponent);
