@@ -1,27 +1,48 @@
-# TaskManagerUi
+# Task Manager Application
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 12.2.2.
+## Introduction
 
-## Development server
+The Task Manager Application is a web-based tool designed to help teams manage their projects and tasks efficiently. Similar to Jira, this application provides a robust set of features for creating, tracking, and managing tasks within various projects. It is built using the latest technologies to ensure a smooth, responsive, and secure user experience.
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+## Task Manager backend Link build with Spring boot
 
-## Code scaffolding
+https://github.com/BarboolRahhi/taskmanager
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+## Features
 
-## Build
+- **Project Management**: Create and manage multiple projects.
+- **Task Management**: Create, assign, track, and manage tasks within projects.
+- **User Authentication**: Secure login and registration using JWT authentication.
+- **Role-Based Access Control**: Manage user roles and permissions.
+- **Responsive UI**: User-friendly and responsive interface built with Angular.
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+## Tech Stack
 
-## Running unit tests
+### Frontend
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+- **Angular v18**: Leveraging the latest features and updates for building a dynamic and responsive user interface.
 
-## Running end-to-end tests
+### Backend
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+- **Spring Boot**: A robust and scalable backend framework for building the server-side application.
+- **JPA (Java Persistence API)**: For database operations and ORM (Object Relational Mapping).
+- **MySQL**: Relational database for storing application data.
+- **Spring Security with JWT**: For securing the application using JSON Web Tokens.
 
-## Further help
+## Security
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+This application uses Spring Security with JWT for authentication. Each request to the backend requires a valid JWT token which is obtained upon successful login.
+
+#### Screenshot :
+
+![alt text](https://github.com/BarboolRahhi/taskmanager/blob/master/login.png)
+
+![alt text](https://github.com/BarboolRahhi/taskmanager/blob/master/signup.png)
+
+![alt text](https://github.com/BarboolRahhi/taskmanager/blob/master/project.png)
+
+![alt text](https://github.com/BarboolRahhi/taskmanager/blob/master/project_view.png)
+
+![alt text](https://github.com/BarboolRahhi/taskmanager/blob/master/new_project.png)
+
+![alt text](https://github.com/BarboolRahhi/taskmanager/blob/master/task_board.png)
