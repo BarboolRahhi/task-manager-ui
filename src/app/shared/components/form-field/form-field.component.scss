@@ -10,7 +10,6 @@
   display: block;
   width: 100%;
   padding: 0.45rem;
-  background-color: #fff;
   background-clip: padding-box;
   appearance: none;
   border-radius: 0.25rem;
@@ -45,4 +44,8 @@
 
 :host ::ng-deep textarea {
   @extend .control;
+}
+
+:host ::ng-deep input:disabled {
+  background-color: #c5c6cab0;
 }

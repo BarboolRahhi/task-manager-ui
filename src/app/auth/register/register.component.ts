@@ -1,5 +1,12 @@
 import { Component, OnInit } from '@angular/core';
-import { AbstractControl, UntypedFormBuilder, UntypedFormControl, UntypedFormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import {
+  AbstractControl,
+  UntypedFormBuilder,
+  UntypedFormControl,
+  UntypedFormGroup,
+  Validators,
+  ReactiveFormsModule,
+} from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { catchError, map, startWith } from 'rxjs/operators';
@@ -17,11 +24,11 @@ import { RouterLink } from '@angular/router';
 import { LogoComponent } from '../../shared/components/logo/logo.component';
 
 @Component({
-    selector: 'app-register',
-    templateUrl: './register.component.html',
-    styleUrls: ['./register.component.scss'],
-    standalone: true,
-    imports: [
+  selector: 'app-register',
+  templateUrl: './register.component.html',
+  styleUrls: ['./register.component.scss'],
+  standalone: true,
+  imports: [
     LogoComponent,
     RouterLink,
     ReactiveFormsModule,
@@ -29,8 +36,8 @@ import { LogoComponent } from '../../shared/components/logo/logo.component';
     NgClass,
     FieldErrorComponent,
     ButtonComponent,
-    AsyncPipe
-],
+    AsyncPipe,
+  ],
 })
 export class RegisterComponent implements OnInit {
   private loadingSubject = new BehaviorSubject<boolean>(false);
@@ -92,7 +99,9 @@ export class RegisterComponent implements OnInit {
   }
 
   isInvaild(controlName: string): boolean {
-    const control = this.registerForm.controls[controlName] as UntypedFormControl;
+    const control = this.registerForm.controls[
+      controlName
+    ] as UntypedFormControl;
     return control.errors !== null && control.dirty;
   }
 

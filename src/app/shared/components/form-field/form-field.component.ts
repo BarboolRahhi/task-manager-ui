@@ -1,18 +1,21 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   Input,
   OnInit,
+  computed,
+  contentChild,
+  effect,
 } from '@angular/core';
 
-
 @Component({
-    selector: 'app-form-field',
-    templateUrl: './form-field.component.html',
-    styleUrls: ['./form-field.component.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    standalone: true,
-    imports: [],
+  selector: 'app-form-field',
+  templateUrl: './form-field.component.html',
+  styleUrls: ['./form-field.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: true,
+  imports: [],
 })
 export class FormFieldComponent implements OnInit {
   @Input()
@@ -21,10 +24,9 @@ export class FormFieldComponent implements OnInit {
   @Input()
   required: boolean = false;
 
-  @Input()
-  lableFor: string = '';
+  inputEle = contentChild<ElementRef<HTMLInputElement>>('input');
 
-  constructor() {}
+  id = computed(() => this.inputEle()?.nativeElement.id);
 
   ngOnInit(): void {}
 }

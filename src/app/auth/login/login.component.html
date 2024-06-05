@@ -8,57 +8,37 @@
         </h4>
         <p class="text-center mt-2">
           Don't have an account?
-          <a routerLink="/register" class="text-primary">Sign up</a>
+          <a routerLink="/auth/register" class="text-primary">Sign up</a>
         </p>
 
-        <form
-          [formGroup]="loginForm"
-          class="row gap-4 p-3"
-          (ngSubmit)="onSubmitHandler()"
-          >
+        <form [formGroup]="loginForm" class="row gap-4 p-3" (ngSubmit)="onSubmitHandler()">
           <app-form-field label="Email">
-            <input
-              type="email"
-              class=""
-              [ngClass]="invalidClass('email')"
-              id="email"
-              formControlName="email"
-              />
+            <input type="email" class="" [ngClass]="invalidClass('email')" id="email" formControlName="email" />
             <app-field-error [isInvalid]="isInvaild('email')">
               @if (form.email.errors?.required) {
-                Email is required
+              Email is required
               }
               @if (form.email.errors?.email) {
-                Email is invalid
+              Email is invalid
               }
             </app-field-error>
           </app-form-field>
 
           <app-form-field label="Password">
-            <input
-              type="password"
-              class=""
-              [ngClass]="invalidClass('password')"
-              id="password"
-              formControlName="password"
-              />
+            <input type="password" class="" [ngClass]="invalidClass('password')" id="password"
+              formControlName="password" />
             <app-field-error [isInvalid]="isInvaild('password')">
               @if (form.password.errors?.required) {
-                Password is required
+              Password is required
               }
               @if (form.password.errors?.minlength) {
-                Password must be at least 8 characters
+              Password must be at least 8 characters
               }
             </app-field-error>
           </app-form-field>
 
           <div class="text-primary text-end">Forget Password?</div>
-          <app-button
-            type="submit"
-            class="full"
-            [loading]="isLoading$ | async"
-            [disabled]="loginForm.invalid"
-            >
+          <app-button type="submit" class="full" [loading]="isLoading$ | async" [disabled]="loginForm.invalid">
             Log in
           </app-button>
         </form>

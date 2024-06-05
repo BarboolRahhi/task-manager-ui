@@ -1,4 +1,8 @@
-import { HttpClient, HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import {
+  HttpClient,
+  HttpErrorResponse,
+  HttpStatusCode,
+} from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, ReplaySubject, throwError } from 'rxjs';
 import { catchError, distinctUntilChanged, map, tap } from 'rxjs/operators';
@@ -31,9 +35,8 @@ export class AuthService {
 
   login$ = (request: SigninRequest): Observable<User> =>
     this.http.post<User>(`${this.BASE_URL}/login`, request).pipe(
-      map((data) => {
+      tap((data) => {
         this.setAuth(data);
-        return data;
       }),
       catchError(this.handleError)
     );
@@ -54,6 +57,10 @@ export class AuthService {
     this.currentUserSubject.next(user);
     // Set isAuthenticated to true
     this.isAuthenticatedSubject.next(true);
+  }
+
+  isLogined() {
+    return !!this.jwtService.getToken();
   }
 
   handleError(httpError: HttpErrorResponse): Observable<never> {

@@ -1,11 +1,11 @@
 <div class="form-group position-relative">
   @if (label !== '') {
-    <label [for]="lableFor" class="text-secondary label">{{
-      label
-    }}</label>
+  <label [for]="id()" class="text-secondary label">
+    {{ label }}
+  </label>
   }
   @if (required) {
-    <span class="text-danger ms-1">*</span>
+  <span class="text-danger ms-1">*</span>
   }
   <ng-content></ng-content>
 </div>

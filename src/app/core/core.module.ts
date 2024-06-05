@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import {
   HTTP_INTERCEPTORS,
   provideHttpClient,
+  withFetch,
   withInterceptorsFromDi,
 } from '@angular/common/http';
 import { TokenInterceptor } from './interceptors/token-interceptor.interceptor';
@@ -12,7 +13,7 @@ import { TokenInterceptor } from './interceptors/token-interceptor.interceptor';
   imports: [CommonModule],
   providers: [
     { provide: HTTP_INTERCEPTORS, useClass: TokenInterceptor, multi: true },
-    provideHttpClient(withInterceptorsFromDi()),
+    provideHttpClient(withInterceptorsFromDi(), withFetch()),
   ],
 })
 export class CoreModule {}
