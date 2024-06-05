@@ -1,5 +1,5 @@
 <div class="body">
-  <app-sidebar [isOpen]="isOpen"></app-sidebar>
+  <app-sidebar [isOpen]="isOpen" (onLogoutClick)="logoutHandler()"></app-sidebar>
   <div class="content">
     <app-header (onToggle)="onToggleHandler()"></app-header>
     <main class="main">
