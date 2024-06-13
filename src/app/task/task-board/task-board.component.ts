@@ -1,25 +1,35 @@
-import { CdkDragDrop, moveItemInArray, transferArrayItem, CdkDropListGroup, CdkDropList, CdkDrag, CdkDragPlaceholder } from '@angular/cdk/drag-drop';
-import { Component, OnInit } from '@angular/core';
+import {
+  CdkDragDrop,
+  moveItemInArray,
+  transferArrayItem,
+  CdkDropListGroup,
+  CdkDropList,
+  CdkDrag,
+  CdkDragPlaceholder,
+} from '@angular/cdk/drag-drop';
+import {
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  effect,
+  inject,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BreadcrumbItem } from '../../shared/components/breadcrumb-navbar/breadcrumb-item';
 import { TaskService } from '../../core/services/task.service';
-import { Task } from '../../core/models/task';
+import { Status, Task } from '../../core/models/task';
 import { NgClass, DatePipe } from '@angular/common';
 import { ButtonComponent } from '../../shared/components/button/button.component';
 import { BreadcrumbNavbarComponent } from '../../shared/components/breadcrumb-navbar/breadcrumb-navbar.component';
-
-interface BoardColumn<T> {
-  id: string;
-  name: string;
-  itemCount: number;
-  data: T[];
-}
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
-    selector: 'app-task-board',
-    templateUrl: './task-board.component.html',
-    styleUrls: ['./task-board.component.scss'],
-    standalone: true,
-    imports: [
+  selector: 'app-task-board',
+  templateUrl: './task-board.component.html',
+  styleUrls: ['./task-board.component.scss'],
+  standalone: true,
+  imports: [
     BreadcrumbNavbarComponent,
     ButtonComponent,
     NgClass,
@@ -27,11 +37,14 @@ interface BoardColumn<T> {
     CdkDropList,
     CdkDrag,
     CdkDragPlaceholder,
-    DatePipe
-],
+    DatePipe,
+  ],
 })
 export class TaskBoardComponent implements OnInit {
-  readonly breadcrumbItems: BreadcrumbItem[] = [
+  #toastrService = inject(ToastrService);
+  #taskService = inject(TaskService);
+  #destroyRef = inject(DestroyRef);
+  protected readonly breadcrumbItems: BreadcrumbItem[] = [
     {
       name: 'Board',
       link: '/',
@@ -42,59 +55,36 @@ export class TaskBoardComponent implements OnInit {
       isActive: false,
     },
   ];
+  constructor() {
+    effect(() => {
+      console.log('Task change');
+      console.log(this.taskState());
+    });
+  }
 
-  boardColums: BoardColumn<Task>[] = [
-    {
-      id: 'todo',
-      name: 'Todo',
-      itemCount: 0,
-      data: [],
-    },
-    {
-      id: 'inprogress',
-      name: 'In Progress',
-      itemCount: 0,
-      data: [],
-    },
-    {
-      id: 'done',
-      name: 'Done',
-      itemCount: 0,
-      data: [],
-    },
-  ];
-
-  tasksInTodo$ = this.taskService.tasksInTodo$;
-  tasksInProgress$ = this.taskService.tasksInProgress$;
-  tasksInDone$ = this.taskService.tasksInDone$;
-
-  constructor(private taskService: TaskService) {}
+  taskState = this.#taskService.taskState;
+  boardColums = computed(() => this.taskState().appData ?? []);
+  loading = computed(() => this.taskState().dataState);
 
   ngOnInit() {
-    this.taskService.getTasks();
-    //this.taskService.tasks$.subscribe((tasks) => {});
-    this.taskService.tasksInTodo$.subscribe((tasks) => {
-      const col = this.boardColums.find((col) => col.name === 'Todo');
-      if (col) {
-        col.data = tasks;
-        col.itemCount = tasks.length;
-      }
-    });
+    this.#taskService.loadTasks(2);
+  }
 
-    this.taskService.tasksInProgress$.subscribe((tasks) => {
-      const col = this.boardColums.find((col) => col.name === 'In Progress');
-      if (col) {
-        col.data = tasks;
-        col.itemCount = tasks.length;
-      }
-    });
+  sortCards(cards: Task[]) {
+    const priorityMap: { [key: string]: number } = {
+      HIGH: 3,
+      MEDIUM: 2,
+      LOW: 1,
+    };
 
-    this.taskService.tasksInDone$.subscribe((tasks) => {
-      const col = this.boardColums.find((col) => col.name === 'Done');
-      if (col) {
-        col.data = tasks;
-        col.itemCount = tasks.length;
+    return cards.sort((a, b) => {
+      const priorityA = priorityMap[a.priority] || 0;
+      const priorityB = priorityMap[b.priority] || 0;
+
+      if (priorityA !== priorityB) {
+        return priorityB - priorityA; // High priority first
       }
+      return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(); // Latest first
     });
   }
 
@@ -112,34 +102,64 @@ export class TaskBoardComponent implements OnInit {
         event.previousIndex,
         event.currentIndex
       );
-      console.log('transferArrayItem', event);
+
       console.log(
-        'transferArrayItem:previousContainer',
+        'transfer item: previous container',
         event.previousContainer.id
       );
-      console.log('transferArrayItem:container', event.container.id);
+      console.log('transfer item: moved container', event.container.id);
 
       const task = event.item.data as Task;
+
+      this.#taskService
+        .updateTaskStatus({
+          ...task,
+          status: event.container.id as Status,
+        })
+        .pipe(takeUntilDestroyed(this.#destroyRef))
+        .subscribe(
+          (task) => {
+            // this.#taskService.updateState(
+            //   event.previousContainer.id,
+            //   event.container.id,
+            //   task
+            // );
+            this.#toastrService.success(
+              `Task moved to ${task.status} successfully.`
+            );
+            console.log('Task updated: ', task);
+          },
+          (error) => {
+            this.#toastrService.info(`Task status is not updated. Try again!`);
+            transferArrayItem(
+              event.container.data ?? [],
+              event.previousContainer.data ?? [],
+              event.previousIndex,
+              event.currentIndex
+            );
+          }
+        );
+
       // transfer container
-      if (event.container.id === 'todo') {
-        // check if transfer item has diffrent status
-        if (task.status !== 'TODO') {
-          task.status = 'TODO';
-          this.taskService.updateTaskStatus(task.id!, 'TODO');
-        }
-      } else if (event.container.id === 'inprogress') {
-        // check if transfer item has diffrent status
-        if (task.status !== 'IN_PROGRESS') {
-          task.status = 'IN_PROGRESS';
-          this.taskService.updateTaskStatus(task.id!, 'IN_PROGRESS');
-        }
-      } else if (event.container.id === 'done') {
-        // check if transfer item has diffrent status
-        if (task.status !== 'DONE') {
-          task.status = 'DONE';
-          this.taskService.updateTaskStatus(task.id!, 'DONE');
-        }
-      }
+      // if (event.container.id === 'todo') {
+      //   // check if transfer item has diffrent status
+      //   if (task.status !== 'TODO') {
+      //     task.status = 'TODO';
+      //     this.taskService.updateTaskStatus(task.id!, 'TODO');
+      //   }
+      // } else if (event.container.id === 'inprogress') {
+      //   // check if transfer item has diffrent status
+      //   if (task.status !== 'IN_PROGRESS') {
+      //     task.status = 'IN_PROGRESS';
+      //     this.taskService.updateTaskStatus(task.id!, 'IN_PROGRESS');
+      //   }
+      // } else if (event.container.id === 'done') {
+      //   // check if transfer item has diffrent status
+      //   if (task.status !== 'DONE') {
+      //     task.status = 'DONE';
+      //     this.taskService.updateTaskStatus(task.id!, 'DONE');
+      //   }
+      // }
     }
   }
 

@@ -1,14 +1,21 @@
-import { Project } from './project';
-
+export interface TaskPage {
+  data: Array<Task>;
+  totalItems: number;
+  totalPages: number;
+  currentPage: number;
+}
 export interface Task {
-  id?: number;
+  id: number;
   title: string;
   description: string;
   status: Status;
   priority: Priority;
-  createdAt: Date;
-  completedAt?: Date;
-  project: Project;
+  issueType: string;
+  createdAt: string;
+  updatedAt: string;
+  startDate: string;
+  dueDate: string;
+  completionDate: string;
 }
 
 export type Status = 'TODO' | 'IN_PROGRESS' | 'DONE';

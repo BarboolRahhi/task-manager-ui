@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, viewChild } from '@angular/core';
 import {
   UntypedFormBuilder,
   UntypedFormGroup,
@@ -24,6 +24,7 @@ import { BreadcrumbNavbarComponent } from 'src/app/shared/components/breadcrumb-
 import { ButtonComponent } from 'src/app/shared/components/button/button.component';
 import { FormFieldComponent } from 'src/app/shared/components/form-field/form-field.component';
 import { ProjectItemComponent } from 'src/app/shared/components/project-item/project-item.component';
+import { ModalComponent } from '../../shared/components/modal/modal.component';
 
 @Component({
   selector: 'app-project-list',
@@ -37,6 +38,7 @@ import { ProjectItemComponent } from 'src/app/shared/components/project-item/pro
     ReactiveFormsModule,
     FormFieldComponent,
     AsyncPipe,
+    ModalComponent,
   ],
 })
 export class ProjectListComponent implements OnInit {
@@ -61,6 +63,8 @@ export class ProjectListComponent implements OnInit {
   isSaving$ = this.savingSubject.asObservable();
 
   projectForm: UntypedFormGroup;
+
+  modalComponent = viewChild(ModalComponent);
 
   constructor(
     private projectService: ProjectService,
@@ -126,6 +130,10 @@ export class ProjectListComponent implements OnInit {
     }
   }
 
+  openModal() {
+    this.modalComponent()?.open();
+  }
+
   resetModal() {
     document.getElementById('closeModal')?.click();
     this.editingSubject.next(false);
@@ -165,6 +173,8 @@ export class ProjectListComponent implements OnInit {
   onCloseModal() {
     this.editingSubject.next(false);
     this.projectForm.reset();
+    this.modalComponent()?.close();
+    console.log('modal close');
   }
 
   onOngoingHandler() {
