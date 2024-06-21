@@ -3,9 +3,9 @@
 
 <div class="row mt-2 align-items-center justify-content-center toolbar">
   <div class="col-md-6 d-flex justify-content-md-start justify-content-center">
-    <app-button data-bs-toggle="modal" data-bs-target="#projectModal" color="secondary">
+    <rb-button data-bs-toggle="modal" data-bs-target="#projectModal" color="secondary">
       <i class="bx bx-plus me-1" style="font-size: 1.4rem"></i> Add Task
-    </app-button>
+    </rb-button>
   </div>
   <div class="col-md-6 mt-3 mt-md-0 d-flex justify-content-md-end justify-content-center">
     <div class="input-group me-2">
@@ -14,7 +14,7 @@
         <i class="bx bx-search-alt-2 icon text-secondary"></i>
       </span>
     </div>
-    <app-button #all color="primary" (click)="onAllHandler()">All</app-button>
+    <rb-button color="primary" (click)="onAllHandler()">All</rb-button>
     <div class="btn-group ms-2" role="group" aria-label="Basic example">
       <!-- <button
       #ongoing

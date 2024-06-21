@@ -25,6 +25,7 @@ import { ButtonComponent } from 'src/app/shared/components/button/button.compone
 import { FormFieldComponent } from 'src/app/shared/components/form-field/form-field.component';
 import { ProjectItemComponent } from 'src/app/shared/components/project-item/project-item.component';
 import { ModalComponent } from '../../shared/components/modal/modal.component';
+import { RbButtonDirective } from 'src/app/shared/directive/rb-button.directive';
 
 @Component({
   selector: 'app-project-list',
@@ -39,6 +40,7 @@ import { ModalComponent } from '../../shared/components/modal/modal.component';
     FormFieldComponent,
     AsyncPipe,
     ModalComponent,
+    RbButtonDirective,
   ],
 })
 export class ProjectListComponent implements OnInit {

@@ -3,17 +3,17 @@
 
   <div class="row mt-2 align-items-center justify-content-center">
     <div class="col-md-6 d-flex justify-content-md-start justify-content-center">
-      <app-button (onClick)="openModal()" color="secondary">
+      <rb-button (onClick)="openModal()">
         <i class="bx bx-plus me-1" style="font-size: 1.4rem"></i>Create project
-      </app-button>
+      </rb-button>
     </div>
     <div class="col-md-6 mt-3 mt-md-0 d-flex justify-content-md-end justify-content-center">
-      <app-button #all color="primary" (click)="onAllHandler()">All</app-button>
+      <rb-button (click)="onAllHandler()">All</rb-button>
       <div class="btn-group ms-2" role="group" aria-label="Basic example">
-        <button #ongoing type="button" class="btn btn-light" (click)="onOngoingHandler()">
+        <button rbButton variant="light" (click)="onOngoingHandler()">
           Ongoing
         </button>
-        <button #finished type="button" class="btn btn-light" (click)="onFinishedHandler()">
+        <button rbButton variant="light" (click)="onFinishedHandler()">
           Finished
         </button>
       </div>
@@ -30,7 +30,7 @@
     @for (project of data.appData; track project.id) {
     <div class="col-lg-6 col-xxl-3">
       <app-project-item [project]="project" (onClick)="onItemClick(project.id)"
-        (onMenuItemClick)="onMenuItemClick($event, project)"></app-project-item>
+        (onMenuItemClick)="onMenuItemClick($event, project)" />
     </div>
     } @empty {
     <div class="mx-auto" role="status">
@@ -73,13 +73,13 @@
     </ng-container>
 
     <ng-container modal-footer>
-      <app-button type="button" color="outline-secondary" (onClick)="onCloseModal()">
+      <rb-button type="button" variant="outlineSecondary" (onClick)="onCloseModal()">
         Close
-      </app-button>
-      <app-button type="submit" (onClick)="onSubmitHandle()" [disabled]="projectForm.invalid"
+      </rb-button>
+      <rb-button type="submit" (onClick)="onSubmitHandle()" [disabled]="projectForm.invalid"
         [loading]="isSaving$ | async">
         {{ (isEditing$ | async) ? "Update" : "Save" }}
-      </app-button>
+      </rb-button>
     </ng-container>
 
   </rb-modal>
