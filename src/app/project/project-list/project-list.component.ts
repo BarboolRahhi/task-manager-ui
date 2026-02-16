@@ -1,7 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Component, OnInit, viewChild } from '@angular/core';
+import {
+  UntypedFormBuilder,
+  UntypedFormGroup,
+  Validators,
+  ReactiveFormsModule,
+} from '@angular/forms';
 import { Router } from '@angular/router';
+import { AsyncPipe } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { map, startWith, catchError } from 'rxjs/operators';
@@ -13,13 +19,42 @@ import {
   ProjectService,
 } from 'src/app/core/services/project.service';
 import { MenuItem } from 'src/app/shared/Utils/menu-item';
+import { BreadcrumbItem } from 'src/app/shared/components/breadcrumb-navbar/breadcrumb-item';
+import { BreadcrumbNavbarComponent } from 'src/app/shared/components/breadcrumb-navbar/breadcrumb-navbar.component';
+import { ButtonComponent } from 'src/app/shared/components/button/button.component';
+import { FormFieldComponent } from 'src/app/shared/components/form-field/form-field.component';
+import { ProjectItemComponent } from 'src/app/shared/components/project-item/project-item.component';
+import { ModalComponent } from '../../shared/components/modal/modal.component';
+import { RbButtonDirective } from 'src/app/shared/directive/rb-button.directive';
 
 @Component({
   selector: 'app-project-list',
   templateUrl: './project-list.component.html',
   styleUrls: ['./project-list.component.scss'],
+  standalone: true,
+  imports: [
+    BreadcrumbNavbarComponent,
+    ButtonComponent,
+    ProjectItemComponent,
+    ReactiveFormsModule,
+    FormFieldComponent,
+    AsyncPipe,
+    ModalComponent,
+    RbButtonDirective,
+  ],
 })
 export class ProjectListComponent implements OnInit {
+  readonly breadcrumbItems: BreadcrumbItem[] = [
+    {
+      name: 'Board',
+      link: '/',
+      isActive: true,
+    },
+    {
+      name: 'Projects',
+      isActive: false,
+    },
+  ];
   appData$!: Observable<AppState<Project[]>>;
   readonly DATA_STATE = DataState;
 
@@ -29,11 +64,13 @@ export class ProjectListComponent implements OnInit {
   private savingSubject = new BehaviorSubject<boolean>(false);
   isSaving$ = this.savingSubject.asObservable();
 
-  projectForm: FormGroup;
+  projectForm: UntypedFormGroup;
+
+  modalComponent = viewChild(ModalComponent);
 
   constructor(
     private projectService: ProjectService,
-    private fb: FormBuilder,
+    private fb: UntypedFormBuilder,
     private toastr: ToastrService,
     private router: Router
   ) {
@@ -56,7 +93,7 @@ export class ProjectListComponent implements OnInit {
         dataState: DataState.LOADING_STATE,
       }),
       catchError((error: HttpErrorResponse) => {
-        this.router.navigateByUrl('/login');
+        //this.router.navigateByUrl('/login');
         return of({} as AppState<Project[]>);
       })
     );
@@ -93,6 +130,10 @@ export class ProjectListComponent implements OnInit {
           })
         );
     }
+  }
+
+  openModal() {
+    this.modalComponent()?.open();
   }
 
   resetModal() {
@@ -134,6 +175,8 @@ export class ProjectListComponent implements OnInit {
   onCloseModal() {
     this.editingSubject.next(false);
     this.projectForm.reset();
+    this.modalComponent()?.close();
+    console.log('modal close');
   }
 
   onOngoingHandler() {

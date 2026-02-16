@@ -4,13 +4,35 @@ import { ChartType } from 'chart.js';
 import { ActivatedRoute } from '@angular/router';
 import { Observable } from 'rxjs';
 import { ProjectService } from 'src/app/core/services/project.service';
+import { BreadcrumbItem } from 'src/app/shared/components/breadcrumb-navbar/breadcrumb-item';
+import { NgClass, DatePipe } from '@angular/common';
+import { BreadcrumbNavbarComponent } from 'src/app/shared/components/breadcrumb-navbar/breadcrumb-navbar.component';
 
 @Component({
   selector: 'app-project-details',
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
+  standalone: true,
+  imports: [BreadcrumbNavbarComponent, NgClass, DatePipe],
 })
 export class ProjectDetailsComponent implements OnInit {
+  readonly breadcrumbItems: BreadcrumbItem[] = [
+    {
+      name: 'Board',
+      link: '/',
+      isActive: true,
+    },
+    {
+      name: 'Projects',
+      link: '/project',
+      isActive: true,
+    },
+    {
+      name: 'Project Details',
+      isActive: false,
+    },
+  ];
+
   $project!: Observable<Project>;
   project!: Project | undefined;
   public doughnutChartLabels = ['Todo', 'In Progress', 'Done'];

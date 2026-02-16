@@ -13,12 +13,12 @@
       <div
         class="dropdown-menu dropdown-menu-end border-0 shadow-lg"
         data-popper-placement="bottom-end"
-        aria-labelledby="dropdownMenuButton1"
+        aria-labelledby="dropdownMenuButton"
       >
         <a
           class="dropdown-item text-secondary"
           data-bs-toggle="modal"
-          data-bs-target="#exampleModal"
+          data-bs-target="#projectModal"
           (click)="onMenuItemClick.emit(MENU_ITEM.EDIT)"
         >
           <i class="bx bx-edit-alt me-2"></i>Edit
@@ -46,7 +46,9 @@
       {{ project.isCompleted ? "Finished" : "Ongoing" }}
     </div>
 
-    <p class="text-muted mb-3">{{ project.description | slice: 0:100 }}...</p>
+    <p class="text-muted mb-3">
+      {{ project.description | slice : 0 : 100 }}...
+    </p>
 
     <!-- project detail-->
     <div class="d-flex justify-content-start align-items-center icon">

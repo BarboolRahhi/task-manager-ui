@@ -35,9 +35,8 @@ export class AuthService {
 
   login$ = (request: SigninRequest): Observable<User> =>
     this.http.post<User>(`${this.BASE_URL}/login`, request).pipe(
-      map((data) => {
+      tap((data) => {
         this.setAuth(data);
-        return data;
       }),
       catchError(this.handleError)
     );
@@ -58,6 +57,10 @@ export class AuthService {
     this.currentUserSubject.next(user);
     // Set isAuthenticated to true
     this.isAuthenticatedSubject.next(true);
+  }
+
+  isLogined() {
+    return !!this.jwtService.getToken();
   }
 
   handleError(httpError: HttpErrorResponse): Observable<never> {

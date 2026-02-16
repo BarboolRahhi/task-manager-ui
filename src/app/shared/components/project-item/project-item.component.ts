@@ -12,12 +12,19 @@ import {
 import { BehaviorSubject } from 'rxjs';
 import { Project } from 'src/app/core/models/project';
 import { MenuItem } from '../../Utils/menu-item';
+import { NgClass, NgStyle, SlicePipe } from '@angular/common';
 
 @Component({
-  selector: 'app-project-item',
-  templateUrl: './project-item.component.html',
-  styleUrls: ['./project-item.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+    selector: 'app-project-item',
+    templateUrl: './project-item.component.html',
+    styleUrls: ['./project-item.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    standalone: true,
+    imports: [
+        NgClass,
+        NgStyle,
+        SlicePipe,
+    ],
 })
 export class ProjectItemComponent implements OnInit {
   readonly MENU_ITEM = MenuItem;

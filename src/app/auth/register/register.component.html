@@ -8,87 +8,47 @@
 
         <p class="text-center mt-2">
           Have an account?
-          <a routerLink="/login" class="text-primary">Sign in</a>
+          <a routerLink="/auth/login" class="text-primary">Sign in</a>
         </p>
 
-        <form
-          [formGroup]="registerForm"
-          class="row gap-4 p-2"
-          (ngSubmit)="onSubmitHandler()"
-        >
+        <form [formGroup]="registerForm" class="row gap-4 p-2" (ngSubmit)="onSubmitHandler()">
           <app-form-field label="Username">
-            <input
-              type="text"
-              [ngClass]="invalidClass('username')"
-              id="username"
-              formControlName="username"
-            />
+            <input #input type="text" [ngClass]="invalidClass('username')" id="username" formControlName="username" />
             <app-field-error [isInvalid]="isInvaild('username')">
-              <ng-container *ngIf="form.username.errors?.required">
-                Username is required
-              </ng-container>
+              @if (form.username.errors?.required) { Username is required }
             </app-field-error>
           </app-form-field>
 
           <app-form-field label="Email">
-            <input
-              type="email"
-              [ngClass]="invalidClass('email')"
-              id="email"
-              formControlName="email"
-            />
+            <input #input type="email" [ngClass]="invalidClass('email')" id="email" formControlName="email" />
             <app-field-error [isInvalid]="isInvaild('email')">
-              <ng-container *ngIf="form.email.errors?.required">
-                Email is required
-              </ng-container>
-              <ng-container *ngIf="form.email.errors?.email">
-                Email is invalid
-              </ng-container>
+              @if (form.email.errors?.required) { Email is required }
+              @if (form.email.errors?.email) { Email is invalid }
             </app-field-error>
           </app-form-field>
 
           <app-form-field label="Password">
-            <input
-              type="password"
-              [ngClass]="invalidClass('password')"
-              id="password"
-              formControlName="password"
-            />
+            <input #input type="password" [ngClass]="invalidClass('password')" id="password"
+              formControlName="password" />
             <app-field-error [isInvalid]="isInvaild('password')">
-              <ng-container *ngIf="form.password.errors?.required">
-                Password is required
-              </ng-container>
-              <ng-container *ngIf="form.password.errors?.minlength">
-                Password must be at least 8 characters
-              </ng-container>
+              @if (form.password.errors?.required) { Password is required }
+              @if(form.password.errors?.minlength) { Password must be at least 8 characters }
             </app-field-error>
           </app-form-field>
 
           <app-form-field label="Confirm Password">
-            <input
-              type="password"
-              [ngClass]="invalidClass('confirmPassword')"
-              id="confirmpassword"
-              formControlName="confirmPassword"
-            />
+            <input #input type="password" [ngClass]="invalidClass('confirmPassword')" id="confirmpassword"
+              formControlName="confirmPassword" />
             <app-field-error [isInvalid]="isInvaild('confirmPassword')">
-              <ng-container *ngIf="form.confirmPassword.errors?.required">
-                Confirm Password is required
-              </ng-container>
-              <ng-container *ngIf="form.confirmPassword.errors?.matching">
-                Confirm Password does not match
-              </ng-container>
+              @if (form.confirmPassword.errors?.required) { Confirm Password is
+              required } @if (form.confirmPassword.errors?.matching) { Confirm
+              Password does not match }
             </app-field-error>
           </app-form-field>
 
-          <app-button
-            class="full mt-2"
-            type="submit"
-            [loading]="isLoading$ | async"
-            [disabled]="registerForm.invalid"
-          >
+          <rb-button class="full mt-2" type="submit" [loading]="isLoading$ | async" [disabled]="registerForm.invalid">
             Register
-          </app-button>
+          </rb-button>
         </form>
       </div>
     </div>

@@ -1,0 +1,88 @@
+<div class="container">
+  <rb-breadcrumb-navbar title="Projects" [breadcrumbItems]="breadcrumbItems" />
+
+  <div class="row mt-2 align-items-center justify-content-center">
+    <div class="col-md-6 d-flex justify-content-md-start justify-content-center">
+      <rb-button (onClick)="openModal()">
+        <i class="bx bx-plus me-1" style="font-size: 1.4rem"></i>Create project
+      </rb-button>
+    </div>
+    <div class="col-md-6 mt-3 mt-md-0 d-flex justify-content-md-end justify-content-center">
+      <rb-button (click)="onAllHandler()">All</rb-button>
+      <div class="btn-group ms-2" role="group" aria-label="Basic example">
+        <button rbButton variant="light" (click)="onOngoingHandler()">
+          Ongoing
+        </button>
+        <button rbButton variant="light" (click)="onFinishedHandler()">
+          Finished
+        </button>
+      </div>
+    </div>
+  </div>
+
+  @if (appData$ | async; as data) {
+  <div class="row g-3 mt-3">
+    @if (data.dataState === DATA_STATE.LOADING_STATE) {
+    <div class="spinner-border text-primary mx-auto" role="status">
+      <span class="visually-hidden"></span>
+    </div>
+    }
+    @for (project of data.appData; track project.id) {
+    <div class="col-lg-6 col-xxl-3">
+      <app-project-item [project]="project" (onClick)="onItemClick(project.id)"
+        (onMenuItemClick)="onMenuItemClick($event, project)" />
+    </div>
+    } @empty {
+    <div class="mx-auto" role="status">
+      <p>No project found!</p>
+    </div>
+    }
+  </div>
+  }
+
+  <rb-modal>
+    <ng-container modal-header>
+      <h5 class="modal-title" id="projectModalLabel">
+        {{
+        (isEditing$ | async) ? "Update Project" : "Create a new Project"
+        }}
+      </h5>
+    </ng-container>
+    <ng-container modal-body>
+      <form [formGroup]="projectForm" (ngSubmit)="onSubmitHandle()" class="row gap-3 p-1">
+        <app-form-field [required]="true" lableFor="name" label="Project name">
+          <input type="text" id="name" formControlName="name" />
+        </app-form-field>
+        <app-form-field [required]="true" label="Description" lableFor="description">
+          <textarea id="description" rows="4" formControlName="description"></textarea>
+        </app-form-field>
+        <app-form-field [required]="true" label="Start Date" lableFor="startdate">
+          <input type="date" id="startdate" #startDate formControlName="startDate" />
+        </app-form-field>
+        <app-form-field label="Due Date" lableFor="duedate">
+          <input type="date" id="duedate" [min]="startDate.value" formControlName="dueDate" />
+        </app-form-field>
+
+        <div class="form-check">
+          <input formControlName="isCompleted" class="form-check-input" type="checkbox" id="flexCheckChecked" />
+          <label class="form-check-label" for="flexCheckChecked">
+            Mark as finished
+          </label>
+        </div>
+      </form>
+    </ng-container>
+
+    <ng-container modal-footer>
+      <rb-button type="button" variant="outlineSecondary" (onClick)="onCloseModal()">
+        Close
+      </rb-button>
+      <rb-button type="submit" (onClick)="onSubmitHandle()" [disabled]="projectForm.invalid"
+        [loading]="isSaving$ | async">
+        {{ (isEditing$ | async) ? "Update" : "Save" }}
+      </rb-button>
+    </ng-container>
+
+  </rb-modal>
+
+
+</div>

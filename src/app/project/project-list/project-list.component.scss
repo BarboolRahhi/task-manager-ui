@@ -1,3 +1,6 @@
+.container {
+  padding: 1.4rem;
+}
 .text-muted {
   color: #98a6ad;
   font-size: 0.8rem;
@@ -54,11 +57,6 @@
   inset: 0px auto auto 0px;
   margin: 0px;
   transform: translate3d(-142px, 22px, 0px);
-}
-
-.modal-content {
-  border-radius: 0.6rem;
-  border: 0;
 }
 
 .form-check {
