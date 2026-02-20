@@ -16,7 +16,7 @@ import { JwtService } from './jwt.service';
   providedIn: 'root',
 })
 export class AuthService {
-  readonly BASE_URL = 'http://localhost:8083/api/auth';
+  readonly BASE_URL = 'http://localhost:8080/api/auth';
 
   private currentUserSubject = new BehaviorSubject<User>({} as User);
   public currentUser = this.currentUserSubject
@@ -26,7 +26,7 @@ export class AuthService {
   private isAuthenticatedSubject = new ReplaySubject<boolean>(1);
   public isAuthenticated = this.isAuthenticatedSubject.asObservable();
 
-  constructor(private http: HttpClient, private jwtService: JwtService) {}
+  constructor(private http: HttpClient, private jwtService: JwtService) { }
 
   register$ = (request: SignupRequest): Observable<MessageResponse> =>
     this.http

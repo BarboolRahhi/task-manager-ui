@@ -5,6 +5,7 @@ import { of, BehaviorSubject } from 'rxjs';
 import { Task, Status, TaskPage } from '../models/task';
 import { map } from 'rxjs/operators';
 import { BoardColumn } from '../models/BoardColumn';
+import { BoardColumnTaskCount } from '../models/tast-details';
 import { config } from 'src/app/shared/Utils/constant';
 import { AppState } from '../models/app-state';
 import { DataState } from '../models/data-state';
@@ -17,11 +18,11 @@ export class TaskService {
   tasks$ = this.taskSubject.asObservable();
 
   taskState = signal<AppState<BoardColumn<Task>[]>>({
-    dataState: DataState.LOADED_STATE,
-    appData: this.buildBoardData(),
+    dataState: DataState.LOADING_STATE,
+    appData: [],
   });
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   updateState(prevId: string, newId: string, task: Task) {
     // const data = this.taskState().appData?.map((boards) => {
@@ -39,7 +40,8 @@ export class TaskService {
     return this.http.put<Task>(`${config.baseUrl}/tasks/${task.id}`, task);
   }
 
-  loadTasks(projectId: number) {
+  loadTasks(projectId: number, columns: BoardColumnTaskCount[]) {
+    this.taskState.set({ ...this.taskState(), dataState: DataState.LOADING_STATE });
     this.tasksByProjectId(projectId)
       .pipe(
         map((taskPage) => {
@@ -49,43 +51,31 @@ export class TaskService {
             return acc;
           }, {} as { [key: string]: Task[] });
         })
-        // map((board) => {
-        //   return Object.keys(board).map((key) => {
-        //     return {
-        //       id: key,
-        //       name: key,
-        //       data: board[key],
-        //       itemCount: board[key].length,
-        //     } as BoardColumn<Task>;
-        //   });
-        // })
       )
-      .subscribe((result) => {
-        this.taskState.set({
-          dataState: DataState.LOADED_STATE,
-          appData: this.buildBoardData(result),
-        });
+      .subscribe({
+        next: (result) => {
+          this.taskState.set({
+            dataState: DataState.LOADED_STATE,
+            appData: this.buildBoardData(result, columns),
+          });
+        },
+        error: (err) => {
+          this.taskState.set({ ...this.taskState(), dataState: DataState.ERROR_STATE });
+        }
       });
   }
 
-  buildBoardData(data: { [key: string]: Task[] } = {}): BoardColumn<Task>[] {
-    return [
-      {
-        id: 'TODO',
-        name: 'TODO',
-        data: data['TODO'] ?? [],
-      },
-      {
-        id: 'IN_PROGRESS',
-        name: 'IN PROGRESS',
-        data: data['IN_PROGRESS'] ?? [],
-      },
-      {
-        id: 'DONE',
-        name: 'DONE',
-        data: data['DONE'] ?? [],
-      },
-    ];
+  buildBoardData(taskData: { [key: string]: Task[] } = {}, columns: BoardColumnTaskCount[] = []): BoardColumn<Task>[] {
+    if (!columns || columns.length === 0) {
+      return [];
+    }
+
+    return columns.map(col => ({
+      id: col.boardColumnKey,
+      name: col.boardColumnName,
+      color: col.color,
+      data: taskData[col.boardColumnKey] ?? [],
+    }));
   }
 
   getTasks() {

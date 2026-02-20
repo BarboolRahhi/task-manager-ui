@@ -5,7 +5,8 @@ import { ProjectListComponent } from './project-list/project-list.component';
 export const PROJECT_ROUTES: Routes = [
   { path: '', component: ProjectListComponent },
   {
-    path: ':id',
+    path: ':projectKey',
     component: ProjectDetailsComponent,
+    data: { breadcrumb: 'Project Details' },
   },
 ];

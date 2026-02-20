@@ -1,31 +1,26 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, viewChild } from '@angular/core';
-import {
-  UntypedFormBuilder,
-  UntypedFormGroup,
-  Validators,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { Component, OnInit, viewChild, inject, signal, computed, effect } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { form, FormField, required } from '@angular/forms/signals';
 import { Router } from '@angular/router';
-import { AsyncPipe } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
-import { BehaviorSubject, Observable, of } from 'rxjs';
-import { map, startWith, catchError } from 'rxjs/operators';
-import { AppState } from 'src/app/core/models/app-state';
+import { of } from 'rxjs';
 import { DataState } from 'src/app/core/models/data-state';
 import { Project } from 'src/app/core/models/project';
 import {
   ProjectAction,
   ProjectService,
 } from 'src/app/core/services/project.service';
+import { ProjectStore } from 'src/app/core/store/project.store';
 import { MenuItem } from 'src/app/shared/Utils/menu-item';
-import { BreadcrumbItem } from 'src/app/shared/components/breadcrumb-navbar/breadcrumb-item';
 import { BreadcrumbNavbarComponent } from 'src/app/shared/components/breadcrumb-navbar/breadcrumb-navbar.component';
 import { ButtonComponent } from 'src/app/shared/components/button/button.component';
 import { FormFieldComponent } from 'src/app/shared/components/form-field/form-field.component';
 import { ProjectItemComponent } from 'src/app/shared/components/project-item/project-item.component';
 import { ModalComponent } from '../../shared/components/modal/modal.component';
 import { RbButtonDirective } from 'src/app/shared/directive/rb-button.directive';
+import { CreateProjectRequest, ProjectBoardColumnConfigRequest } from 'src/app/core/models/project';
+import { debounceSignal } from 'src/app/shared/Utils/signal-utils';
+import { BoardColumnService } from 'src/app/core/services/board-column.service';
 
 @Component({
   selector: 'app-project-list',
@@ -36,99 +31,97 @@ import { RbButtonDirective } from 'src/app/shared/directive/rb-button.directive'
     BreadcrumbNavbarComponent,
     ButtonComponent,
     ProjectItemComponent,
-    ReactiveFormsModule,
+    FormField,
     FormFieldComponent,
-    AsyncPipe,
     ModalComponent,
     RbButtonDirective,
   ],
+  providers: [ProjectStore]
 })
 export class ProjectListComponent implements OnInit {
-  readonly breadcrumbItems: BreadcrumbItem[] = [
-    {
-      name: 'Board',
-      link: '/',
-      isActive: true,
-    },
-    {
-      name: 'Projects',
-      isActive: false,
-    },
-  ];
-  appData$!: Observable<AppState<Project[]>>;
+
+
   readonly DATA_STATE = DataState;
 
-  private editingSubject = new BehaviorSubject<boolean>(false);
-  isEditing$ = this.editingSubject.asObservable();
+  readonly store = inject(ProjectStore);
 
-  private savingSubject = new BehaviorSubject<boolean>(false);
-  isSaving$ = this.savingSubject.asObservable();
+  // Form Model and Definition
+  projectModel = signal({
+    name: '',
+    projectKey: '',
+    description: '',
+    startDate: '',
+    dueDate: '',
+    isCompleted: false
+  });
 
-  projectForm: UntypedFormGroup;
+  projectForm = form(this.projectModel, (project) => {
+    required(project.name);
+    required(project.projectKey);
+    required(project.description);
+    required(project.startDate);
+  });
+
+  id = signal<number | undefined>(undefined);
+  searchText = debounceSignal(this.projectForm.name().value, 400);
+
+  isEditing = computed(() => !!this.id());
+  isSaving = signal(false);
+
 
   modalComponent = viewChild(ModalComponent);
 
+  suggestedKeyResource = rxResource({
+    params: this.searchText,
+    stream: (loader) => {
+      const name = loader.params;
+      if (this.isEditing() || !name) return of(undefined);
+      return this.projectService.suggestProjectKey(name);
+    }
+  });
+
   constructor(
-    private projectService: ProjectService,
-    private fb: UntypedFormBuilder,
     private toastr: ToastrService,
-    private router: Router
+    private router: Router,
+    private projectService: ProjectService,
+    private boardColumnService: BoardColumnService
   ) {
-    this.projectForm = this.fb.group({
-      id: [''],
-      name: ['', Validators.required],
-      description: ['', Validators.required],
-      startDate: ['', Validators.required],
-      dueDate: [''],
-      isCompleted: [{ value: false, disabled: true }],
+    effect(() => {
+      const response = this.suggestedKeyResource.value();
+      if (response?.suggestedKey) {
+        this.projectModel.update(m => ({ ...m, projectKey: response.suggestedKey }));
+      }
     });
   }
 
   ngOnInit(): void {
-    this.appData$ = this.projectService.fetchProjects$().pipe(
-      map((response) =>
-        this.projectService.dispatchAction(response, ProjectAction.FETCH)
-      ),
-      startWith({
-        dataState: DataState.LOADING_STATE,
-      }),
-      catchError((error: HttpErrorResponse) => {
-        //this.router.navigateByUrl('/login');
-        return of({} as AppState<Project[]>);
-      })
-    );
+    this.store.loadProjects();
   }
 
   onSubmitHandle() {
-    this.savingSubject.next(true);
-    console.log(this.projectForm.value);
+    this.isSaving.set(true);
 
-    if (this.editingSubject.value) {
-      this.appData$ = this.projectService
-        .updateProject$(this.projectForm.value)
-        .pipe(
-          map((response) => {
-            this.resetModal();
-            this.toastr.success('Updated Successfully');
-            return this.projectService.dispatchAction(
-              response,
-              ProjectAction.EDIT
-            );
-          })
-        );
+    const formValue = this.projectModel();
+    const payload: any = { ...formValue };
+
+
+    if (this.id()) {
+      payload.id = this.id();
+    }
+
+    if (payload.startDate) payload.startDate = new Date(payload.startDate);
+    if (payload.dueDate) payload.dueDate = new Date(payload.dueDate);
+
+    if (payload.dueDate) payload.dueDate = new Date(payload.dueDate);
+
+    if (this.isEditing()) {
+      this.store.updateProject(payload as Project);
+      this.resetModal();
+      this.toastr.success('Updated Successfully');
     } else {
-      this.appData$ = this.projectService
-        .saveProject$(this.projectForm.value)
-        .pipe(
-          map((response) => {
-            this.resetModal();
-            this.toastr.success('Saved Successfully');
-            return this.projectService.dispatchAction(
-              response,
-              ProjectAction.ADD
-            );
-          })
-        );
+      this.store.addProject(payload as CreateProjectRequest);
+      this.resetModal();
+      this.toastr.success('Saved Successfully');
     }
   }
 
@@ -137,14 +130,23 @@ export class ProjectListComponent implements OnInit {
   }
 
   resetModal() {
-    document.getElementById('closeModal')?.click();
-    this.editingSubject.next(false);
-    this.savingSubject.next(false);
-    this.projectForm.reset();
+    this.modalComponent()?.close();
+    this.isSaving.set(false);
+
+    // Reset Model
+    this.id.set(undefined);
+    this.projectForm().reset({
+      name: '',
+      projectKey: '',
+      description: '',
+      startDate: '',
+      dueDate: '',
+      isCompleted: false
+    });
   }
 
-  onItemClick(id?: number) {
-    this.router.navigate(['project', id]);
+  onItemClick(projectKey?: string) {
+    this.router.navigate(['project', projectKey]);
   }
 
   onMenuItemClick(action: MenuItem, project: Project) {
@@ -153,6 +155,7 @@ export class ProjectListComponent implements OnInit {
         this.editProject(project);
         break;
       case MenuItem.DELETE:
+        console.log('delete');
         break;
       default:
         break;
@@ -160,34 +163,47 @@ export class ProjectListComponent implements OnInit {
   }
 
   editProject(project: Project) {
-    this.editingSubject.next(true);
-    this.projectForm.controls['isCompleted'].enable();
-    this.projectForm.setValue({
-      id: project.id,
+    this.modalComponent()?.open();
+
+    this.id.set(project.id);
+    this.projectModel.set({
       name: project.name,
+      projectKey: project.projectKey,
       description: project.description,
-      startDate: project.startDate,
-      dueDate: project.dueDate,
-      isCompleted: project.isCompleted,
+      // Input[type=date] needs string YYYY-MM-DD. 
+      // We cast to any because CreateProjectRequest expects Date, but we are binding to input.
+      startDate: this.formatDate(project.startDate) as any,
+      dueDate: this.formatDate(project.dueDate) as any,
+      isCompleted: project.completed || false
     });
   }
 
+  openNewProjectModal() {
+    this.resetModal();
+    this.modalComponent()?.open();
+  }
+
+  private formatDate(date: Date | string | undefined): string {
+    if (!date) return '';
+    const d = new Date(date);
+    return d.toISOString().split('T')[0];
+  }
+
   onCloseModal() {
-    this.editingSubject.next(false);
-    this.projectForm.reset();
+    this.resetModal();
     this.modalComponent()?.close();
     console.log('modal close');
   }
 
   onOngoingHandler() {
-    this.appData$ = this.projectService.filter$(ProjectAction.FILTER_ONGOING);
+    this.store.filterProjects(ProjectAction.FILTER_ONGOING);
   }
 
   onFinishedHandler() {
-    this.appData$ = this.projectService.filter$(ProjectAction.FILTER_FINISHED);
+    this.store.filterProjects(ProjectAction.FILTER_FINISHED);
   }
 
   onAllHandler() {
-    this.appData$ = this.projectService.filter$(ProjectAction.FILTER_ALL);
+    this.store.filterProjects(ProjectAction.FILTER_ALL);
   }
 }

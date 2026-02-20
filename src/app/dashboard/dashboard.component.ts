@@ -5,11 +5,10 @@ import { SidebarComponent } from '../shared/components/sidebar/sidebar.component
 import { AuthService } from '../core/services/auth.service';
 
 @Component({
-  selector: 'app-dashboard',
-  templateUrl: './dashboard.component.html',
-  styleUrls: ['./dashboard.component.scss'],
-  standalone: true,
-  imports: [SidebarComponent, HeaderComponent, RouterOutlet],
+    selector: 'app-dashboard',
+    templateUrl: './dashboard.component.html',
+    styleUrls: ['./dashboard.component.scss'],
+    imports: [SidebarComponent, HeaderComponent, RouterOutlet]
 })
 export class DashboardComponent {
   authServide = inject(AuthService);

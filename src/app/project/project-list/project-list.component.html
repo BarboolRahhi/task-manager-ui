@@ -1,9 +1,9 @@
 <div class="container">
-  <rb-breadcrumb-navbar title="Projects" [breadcrumbItems]="breadcrumbItems" />
+  <rb-breadcrumb-navbar title="Projects" />
 
   <div class="row mt-2 align-items-center justify-content-center">
     <div class="col-md-6 d-flex justify-content-md-start justify-content-center">
-      <rb-button (onClick)="openModal()">
+      <rb-button (onClick)="openNewProjectModal()">
         <i class="bx bx-plus me-1" style="font-size: 1.4rem"></i>Create project
       </rb-button>
     </div>
@@ -20,16 +20,16 @@
     </div>
   </div>
 
-  @if (appData$ | async; as data) {
+
   <div class="row g-3 mt-3">
-    @if (data.dataState === DATA_STATE.LOADING_STATE) {
+    @if (store.dataState() === DATA_STATE.LOADING_STATE) {
     <div class="spinner-border text-primary mx-auto" role="status">
       <span class="visually-hidden"></span>
     </div>
     }
-    @for (project of data.appData; track project.id) {
+    @for (project of store.filteredProjects(); track project.id) {
     <div class="col-lg-6 col-xxl-3">
-      <app-project-item [project]="project" (onClick)="onItemClick(project.id)"
+      <app-project-item [project]="project" (onClick)="onItemClick(project.projectKey)"
         (onMenuItemClick)="onMenuItemClick($event, project)" />
     </div>
     } @empty {
@@ -38,33 +38,35 @@
     </div>
     }
   </div>
-  }
 
   <rb-modal>
     <ng-container modal-header>
       <h5 class="modal-title" id="projectModalLabel">
         {{
-        (isEditing$ | async) ? "Update Project" : "Create a new Project"
+        isEditing() ? "Update Project" : "Create a new Project"
         }}
       </h5>
     </ng-container>
     <ng-container modal-body>
-      <form [formGroup]="projectForm" (ngSubmit)="onSubmitHandle()" class="row gap-3 p-1">
+      <form (ngSubmit)="onSubmitHandle()" class="row gap-3 p-1">
         <app-form-field [required]="true" lableFor="name" label="Project name">
-          <input type="text" id="name" formControlName="name" />
+          <input type="text" id="name" [formField]="projectForm.name" />
+        </app-form-field>
+        <app-form-field [required]="true" lableFor="projectKey" label="Project Key">
+          <input type="text" id="projectKey" [formField]="projectForm.projectKey" />
         </app-form-field>
         <app-form-field [required]="true" label="Description" lableFor="description">
-          <textarea id="description" rows="4" formControlName="description"></textarea>
+          <textarea id="description" rows="4" [formField]="projectForm.description"></textarea>
         </app-form-field>
         <app-form-field [required]="true" label="Start Date" lableFor="startdate">
-          <input type="date" id="startdate" #startDate formControlName="startDate" />
+          <input type="date" id="startdate" #startDateInput [formField]="projectForm.startDate" />
         </app-form-field>
         <app-form-field label="Due Date" lableFor="duedate">
-          <input type="date" id="duedate" [min]="startDate.value" formControlName="dueDate" />
+          <input type="date" id="duedate" [formField]="projectForm.dueDate" />
         </app-form-field>
 
         <div class="form-check">
-          <input formControlName="isCompleted" class="form-check-input" type="checkbox" id="flexCheckChecked" />
+          <input [formField]="projectForm.isCompleted" class="form-check-input" type="checkbox" id="flexCheckChecked" />
           <label class="form-check-label" for="flexCheckChecked">
             Mark as finished
           </label>
@@ -76,9 +78,8 @@
       <rb-button type="button" variant="outlineSecondary" (onClick)="onCloseModal()">
         Close
       </rb-button>
-      <rb-button type="submit" (onClick)="onSubmitHandle()" [disabled]="projectForm.invalid"
-        [loading]="isSaving$ | async">
-        {{ (isEditing$ | async) ? "Update" : "Save" }}
+      <rb-button type="submit" (onClick)="onSubmitHandle()" [disabled]="!projectForm().valid()" [loading]="isSaving()">
+        {{ isEditing() ? "Update" : "Save" }}
       </rb-button>
     </ng-container>
 

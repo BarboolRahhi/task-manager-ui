@@ -4,11 +4,10 @@ declare var bootstrap: any;
 
 @Component({
   selector: 'rb-modal',
-  standalone: true,
   imports: [],
   template: `
     <div
-      class="modal fade"
+      class="modal fade modal-xl"
       id="rb-modal"
       tabindex="-1"
       aria-labelledby="projectModalLabel"
@@ -37,7 +36,7 @@ declare var bootstrap: any;
       border: 0;
     }
   `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ModalComponent {
   modal: any;

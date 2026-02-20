@@ -1,7 +1,7 @@
 import { cva, VariantProps } from 'class-variance-authority';
 
 export const config = {
-  baseUrl: 'http://localhost:8083/api',
+  baseUrl: 'http://localhost:8080/api',
 };
 
 export const bootstrapButtonVariants = cva(

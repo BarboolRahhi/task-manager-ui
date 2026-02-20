@@ -1,30 +1,27 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DoCheck,
-  ElementRef,
   EventEmitter,
   Input,
   OnInit,
   Output,
-  ViewChild,
 } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { Project } from 'src/app/core/models/project';
 import { MenuItem } from '../../Utils/menu-item';
-import { NgClass, NgStyle, SlicePipe } from '@angular/common';
+import { NgClass, SlicePipe } from '@angular/common';
+
+import { BoardColumnTaskCount } from 'src/app/core/models/tast-details';
 
 @Component({
-    selector: 'app-project-item',
-    templateUrl: './project-item.component.html',
-    styleUrls: ['./project-item.component.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    standalone: true,
-    imports: [
-        NgClass,
-        NgStyle,
-        SlicePipe,
-    ],
+  selector: 'app-project-item',
+  templateUrl: './project-item.component.html',
+  styleUrls: ['./project-item.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    NgClass,
+    SlicePipe,
+  ]
 })
 export class ProjectItemComponent implements OnInit {
   readonly MENU_ITEM = MenuItem;
@@ -38,7 +35,14 @@ export class ProjectItemComponent implements OnInit {
   @Output()
   onClick: EventEmitter<void> = new EventEmitter();
 
-  constructor() {}
+  constructor() { }
 
-  ngOnInit(): void {}
+  get sortedColumnCounts(): BoardColumnTaskCount[] {
+    if (!this.project?.taskDetails?.columnCounts) {
+      return [];
+    }
+    return [...this.project.taskDetails.columnCounts].sort((a, b) => a.order - b.order);
+  }
+
+  ngOnInit(): void { }
 }

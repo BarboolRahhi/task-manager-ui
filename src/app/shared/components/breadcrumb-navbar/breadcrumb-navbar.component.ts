@@ -1,12 +1,11 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 
-import { BreadcrumbItem } from './breadcrumb-item';
-import { RouterModule } from '@angular/router';
+import { RouterLink } from '@angular/router';
+import { BreadcrumbService } from 'src/app/core/services/breadcrumb.service';
 
 @Component({
   selector: 'rb-breadcrumb-navbar',
-  standalone: true,
-  imports: [RouterModule],
+  imports: [RouterLink],
   template: `
     <div class="row">
       <div class="col col-md-6">
@@ -15,7 +14,7 @@ import { RouterModule } from '@angular/router';
       <div class="col col-md-6 d-flex justify-content-end subtitle-font-size">
         <nav aria-label="breadcrumb">
           <ol class="breadcrumb">
-            @for (item of breadcrumbItems; track item) {
+            @for (item of breadcrumbItems(); track item) {
               <li
                 class="breadcrumb-item"
                 [class.active]="!item.isActive"
@@ -38,12 +37,12 @@ import { RouterModule } from '@angular/router';
       </div>
     </div>
     `,
-  styleUrls: ['./breadcrumb-navbar.component.scss'],
+  styleUrls: ['./breadcrumb-navbar.component.scss']
 })
 export class BreadcrumbNavbarComponent {
   @Input()
   title: string = '';
 
-  @Input()
-  breadcrumbItems: BreadcrumbItem[] = [];
+  breadcrumbService = inject(BreadcrumbService);
+  breadcrumbItems = this.breadcrumbService.breadcrumbs;
 }

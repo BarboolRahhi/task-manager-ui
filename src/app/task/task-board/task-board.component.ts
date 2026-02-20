@@ -14,12 +14,17 @@ import {
   computed,
   effect,
   inject,
+  signal,
+  untracked
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { BreadcrumbItem } from '../../shared/components/breadcrumb-navbar/breadcrumb-item';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { ProjectStore } from '../../core/store/project.store';
 import { TaskService } from '../../core/services/task.service';
 import { Status, Task } from '../../core/models/task';
-import { NgClass, DatePipe } from '@angular/common';
+import { Project } from '../../core/models/project';
+import { DataState } from '../../core/models/data-state';
+import { NgClass, NgStyle, DatePipe } from '@angular/common';
+import { filter } from 'rxjs/operators';
 import { ButtonComponent } from '../../shared/components/button/button.component';
 import { BreadcrumbNavbarComponent } from '../../shared/components/breadcrumb-navbar/breadcrumb-navbar.component';
 import { ToastrService } from 'ngx-toastr';
@@ -28,38 +33,53 @@ import { ToastrService } from 'ngx-toastr';
   selector: 'app-task-board',
   templateUrl: './task-board.component.html',
   styleUrls: ['./task-board.component.scss'],
-  standalone: true,
   imports: [
     BreadcrumbNavbarComponent,
     ButtonComponent,
     NgClass,
+    NgStyle,
     CdkDropListGroup,
     CdkDropList,
     CdkDrag,
     CdkDragPlaceholder,
     DatePipe,
-  ],
+  ]
 })
 export class TaskBoardComponent implements OnInit {
   #toastrService = inject(ToastrService);
   #taskService = inject(TaskService);
   #destroyRef = inject(DestroyRef);
-  protected readonly breadcrumbItems: BreadcrumbItem[] = [
-    {
-      name: 'Board',
-      link: '/',
-      isActive: true,
-    },
-    {
-      name: 'Tasks',
-      isActive: false,
-    },
-  ];
+  #projectStore = inject(ProjectStore);
+
+  protected readonly breadcrumbItems: any[] = [];
+
+  // Expose store to template
+  projects = this.#projectStore.appData;
+  projectLoadState = this.#projectStore.dataState;
+
+  // Selected project state
+  selectedProjectId = signal<number | undefined>(undefined);
+
   constructor() {
     effect(() => {
       console.log('Task change');
       console.log(this.taskState());
     });
+
+    // Handle initial project load
+    toObservable(this.projects)
+      .pipe(
+        filter((projects: readonly Project[]) => projects.length > 0 && !this.selectedProjectId()),
+        takeUntilDestroyed()
+      )
+      .subscribe((projects: readonly Project[]) => {
+        // Auto-select first project exclusively on initial load
+        const firstProject = projects[0];
+        if (firstProject && firstProject.id) {
+          this.selectedProjectId.set(firstProject.id);
+          this.loadProjectTasks(firstProject.id);
+        }
+      });
   }
 
   taskState = this.#taskService.taskState;
@@ -67,7 +87,30 @@ export class TaskBoardComponent implements OnInit {
   loading = computed(() => this.taskState().dataState);
 
   ngOnInit() {
-    this.#taskService.loadTasks(2);
+    this.#projectStore.loadProjects();
+  }
+
+  onProjectChange(event: Event) {
+    const target = event.target as HTMLSelectElement;
+    const projectId = target.value ? Number(target.value) : undefined;
+    this.selectedProjectId.set(projectId);
+
+    if (projectId) {
+      this.loadProjectTasks(projectId);
+    } else {
+      this.#taskService.taskState.set({
+        dataState: DataState.LOADED_STATE,
+        appData: []
+      });
+    }
+  }
+
+  private loadProjectTasks(projectId: number) {
+    const allProjects = untracked(this.projects);
+    const selectedProject = allProjects.find((p: any) => p.id === projectId);
+    if (selectedProject?.taskDetails?.columnCounts) {
+      this.#taskService.loadTasks(projectId, selectedProject.taskDetails.columnCounts);
+    }
   }
 
   sortCards(cards: Task[]) {

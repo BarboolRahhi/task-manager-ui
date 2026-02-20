@@ -1,7 +1,13 @@
 export interface TaskDetails {
-  totalTask: number;
-  progress: number;
-  countOfTodo: number;
-  countOfInProgress: number;
-  countOfDone: number;
+  totalTasks: number;
+  columnCounts: BoardColumnTaskCount[];
+}
+
+export interface BoardColumnTaskCount {
+  boardColumnId: number;
+  boardColumnKey: string;
+  boardColumnName: string;
+  taskCount: number;
+  color: string;
+  order: number;
 }

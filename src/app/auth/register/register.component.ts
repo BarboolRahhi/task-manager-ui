@@ -24,20 +24,19 @@ import { RouterLink } from '@angular/router';
 import { LogoComponent } from '../../shared/components/logo/logo.component';
 
 @Component({
-  selector: 'app-register',
-  templateUrl: './register.component.html',
-  styleUrls: ['./register.component.scss'],
-  standalone: true,
-  imports: [
-    LogoComponent,
-    RouterLink,
-    ReactiveFormsModule,
-    FormFieldComponent,
-    NgClass,
-    FieldErrorComponent,
-    ButtonComponent,
-    AsyncPipe,
-  ],
+    selector: 'app-register',
+    templateUrl: './register.component.html',
+    styleUrls: ['./register.component.scss'],
+    imports: [
+        LogoComponent,
+        RouterLink,
+        ReactiveFormsModule,
+        FormFieldComponent,
+        NgClass,
+        FieldErrorComponent,
+        ButtonComponent,
+        AsyncPipe,
+    ]
 })
 export class RegisterComponent implements OnInit {
   private loadingSubject = new BehaviorSubject<boolean>(false);

@@ -1,9 +1,10 @@
+@if (project(); as project) {
 <div class="container">
-  <rb-breadcrumb-navbar title="Projects" [breadcrumbItems]="breadcrumbItems"></rb-breadcrumb-navbar>
+  <rb-breadcrumb-navbar title="Projects"></rb-breadcrumb-navbar>
 
   <div class="row mt-3">
     <div class="col-md-8">
-      <div class="card d-block card-shadow bg-white border-0 rounded-3 p-2">
+      <div class="card d-block card-shadow bg-white border-0 rounded-3 p-2 h-100">
         <div class="card-body">
           <!-- project action menu -->
           <div class="dropdown card-widgets" style="float: right">
@@ -24,16 +25,16 @@
 
           <!-- project title-->
           <h5 class="mt-0 text-secondary text-title cursor-pointer">
-            <a>{{ project?.name }}</a>
+            <a>{{ project.name }}</a>
           </h5>
 
-          <div class="badge bg-success mb-3" [ngClass]="project?.isCompleted ? 'bg-success' : 'bg-info'"
+          <div class="badge bg-success mb-3" [ngClass]="project.completed ? 'bg-success' : 'bg-info'"
             style="font-size: 0.7rem">
-            {{ project?.isCompleted ? "Finished" : "Ongoing" }}
+            {{ project.completed ? "Finished" : "Ongoing" }}
           </div>
 
           <h6 class="text-secondary fw-bold mt-3">Project Overview</h6>
-          <p class="text-muted mb-3 mt-2">{{ project?.description }}</p>
+          <p class="text-muted mb-3 mt-2">{{ project.description }}</p>
 
           <!-- project detail-->
           <div class="row">
@@ -42,7 +43,7 @@
                 <i class='bx bxs-calendar'></i> Start Date
               </h6>
               <p class="text-secondary mt-1 subtitle-font-size">
-                {{ project?.startDate | date : "MMM d, y" }}
+                {{ project.startDate | date : "MMM d, y" }}
               </p>
             </div>
             <div class="col-md-3">
@@ -50,24 +51,78 @@
                 <i class='bx bxs-calendar'></i> Due Date
               </h6>
               <p class="text-secondary mt-1 subtitle-font-size">
-                {{ project?.dueDate | date : "MMM d, y" }}
+                {{ project.dueDate | date : "MMM d, y" }}
               </p>
             </div>
           </div>
         </div>
       </div>
     </div>
+    <div class="col-md-4">
+      <div class="card-shadow bg-white rounded-3 p-4 h-100">
+        <h6 class="text-secondary fw-bold title-font-size">Progress of project</h6>
+        <canvas baseChart [data]="doughnutChartData()" [type]="doughnutChartType"></canvas>
+      </div>
+    </div>
+
   </div>
-  <div class="col-md-4">
-    <div class="card-shadow bg-white rounded-3 p-4">
-      <h6 class="text-secondary fw-bold title-font-size">Progress</h6>
-      <!-- <canvas
-        baseChart
-        [data]="doughnutChartData"
-        [labels]="doughnutChartLabels"
-        [chartType]="doughnutChartType"
-        [colors]="pieChartColors"
-      ></canvas> -->
+
+  <!-- Board Columns Configuration Settings -->
+  <div class="card d-block card-shadow bg-white border-0 rounded-3 p-4 mt-3">
+    <h6 class="text-secondary fw-bold mb-2">Board Columns Configuration</h6>
+    <p class="text-muted small mb-3">Customize the columns for your project board.</p>
+
+
+    @for (config of boardColumnConfigs(); track $index; let i = $index) {
+    <div class="row mx-0 mb-3 align-items-center border p-3 rounded">
+      <div class="col-md-4">
+        <app-form-field label="Column Name">
+          <input type="text" class="form-control form-control-sm" id="customName{{i}}" [value]="config.customName || ''"
+            [placeholder]="defaultBoardColumns()[i]?.name || ''"
+            (input)="updateColumnConfig(i, 'customName', $any($event.target).value)" />
+        </app-form-field>
+      </div>
+
+      <div class="col-md-3">
+        <app-form-field label="Badge Color">
+          <input type="color" class="form-control form-control-sm form-control-color w-100" id="customColor{{i}}"
+            [value]="config.customColor || '#6c757d'"
+            (input)="updateColumnConfig(i, 'customColor', $any($event.target).value)" />
+        </app-form-field>
+      </div>
+
+      <div class="col-md-5 mt-4 d-flex justify-content-end align-items-center">
+        @if (config.default) {
+        <div class="form-check form-switch custom-switch mb-0">
+          <input class="form-check-input" type="checkbox" id="excludeToggle{{i}}" [checked]="config.excluded"
+            (change)="updateColumnConfig(i, 'excluded', $any($event.target).checked)" />
+          <label class="form-check-label small ms-2" for="excludeToggle{{i}}">
+            Exclude Column
+          </label>
+        </div>
+        } @else {
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeColumnConfig(i)">
+          <i class="bx bx-trash me-1"></i> Remove
+        </button>
+        }
+      </div>
+    </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mt-4">
+      <button type="button" class="btn btn-sm btn-outline-primary" (click)="addColumnConfig()">
+        <i class="bx bx-plus me-1"></i> Add Custom Column
+      </button>
+
+      <button type="button" class="btn btn-sm btn-primary px-4" (click)="saveColumnConfig()" [disabled]="isSaving()">
+        @if(isSaving()) {
+        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Saving...
+        } @else {
+        <i class="bx bx-save me-1"></i> Save Configuration
+        }
+      </button>
     </div>
   </div>
+
 </div>
+}

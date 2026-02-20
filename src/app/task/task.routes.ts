@@ -4,5 +4,6 @@ export const TASK_ROUTES: Routes = [
   {
     path: '',
     component: TaskBoardComponent,
+    data: { breadcrumb: 'Tasks' },
   },
 ];

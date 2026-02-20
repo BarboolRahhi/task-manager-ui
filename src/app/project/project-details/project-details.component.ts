@@ -1,69 +1,68 @@
-import { Component, OnInit } from '@angular/core';
-import { Project } from 'src/app/core/models/project';
-import { ChartType } from 'chart.js';
+import { Component, inject, effect } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { Observable } from 'rxjs';
-import { ProjectService } from 'src/app/core/services/project.service';
-import { BreadcrumbItem } from 'src/app/shared/components/breadcrumb-navbar/breadcrumb-item';
-import { NgClass, DatePipe } from '@angular/common';
+import { NgClass, DatePipe, CommonModule } from '@angular/common';
 import { BreadcrumbNavbarComponent } from 'src/app/shared/components/breadcrumb-navbar/breadcrumb-navbar.component';
+import { NgChartsModule } from 'ng2-charts';
+import { FormFieldComponent } from 'src/app/shared/components/form-field/form-field.component';
+import { ProjectBoardColumnConfigRequest } from 'src/app/core/models/project';
+import { ChartType } from 'chart.js';
+import { ProjectDetailsStore } from './project-details.store';
 
 @Component({
   selector: 'app-project-details',
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
   standalone: true,
-  imports: [BreadcrumbNavbarComponent, NgClass, DatePipe],
+  imports: [BreadcrumbNavbarComponent, NgClass, DatePipe, NgChartsModule, CommonModule, FormFieldComponent],
+  providers: [ProjectDetailsStore],
 })
-export class ProjectDetailsComponent implements OnInit {
-  readonly breadcrumbItems: BreadcrumbItem[] = [
-    {
-      name: 'Board',
-      link: '/',
-      isActive: true,
-    },
-    {
-      name: 'Projects',
-      link: '/project',
-      isActive: true,
-    },
-    {
-      name: 'Project Details',
-      isActive: false,
-    },
-  ];
+export class ProjectDetailsComponent {
+  store = inject(ProjectDetailsStore);
 
-  $project!: Observable<Project>;
-  project!: Project | undefined;
-  public doughnutChartLabels = ['Todo', 'In Progress', 'Done'];
-  public doughnutChartData: number[] = [0, 0, 0];
+  // Expose store signals to template to avoid breaking HTML bindings
+  project = this.store.project;
+  defaultBoardColumns = this.store.defaultBoardColumns;
+  boardColumnConfigs = this.store.boardColumnConfigs;
+  isSaving = this.store.isSaving;
+  doughnutChartData = this.store.doughnutChartData;
+
   public doughnutChartType: ChartType = 'doughnut';
 
-  public pieChartColors: Array<any> = [
-    {
-      backgroundColor: ['#0052cc', '#84b3fa', '#57d9a3'],
-    },
-  ];
-  constructor(
-    private route: ActivatedRoute,
-    private projectService: ProjectService
-  ) {}
+  constructor(private route: ActivatedRoute) {
+    // 1. Kickstart loading global defaults
+    this.store.loadDefaultBoardColumns();
 
-  ngOnInit(): void {
+    // 2. Fetch the project using the route payload
     this.route.params.subscribe((params) => {
-      console.log(params['id']);
-
-      this.project = this.projectService.projectStore.appData?.filter(
-        (project) => project.id === +params['id']
-      )[0];
-
-      const taskdetails = this.project?.taskDetails;
-
-      this.doughnutChartData = [
-        taskdetails?.countOfTodo ?? 0,
-        taskdetails?.countOfInProgress ?? 0,
-        taskdetails?.countOfDone ?? 0,
-      ];
+      const projectKey = params['projectKey'];
+      if (projectKey) {
+        this.store.loadProject(projectKey);
+      }
     });
+
+    // 3. React to changes and sync if both pieces of required data are loaded
+    effect(() => {
+      const proj = this.store.project();
+      const defaultCols = this.store.defaultBoardColumns();
+      if (proj && defaultCols.length > 0) {
+        this.store.syncConfigs();
+      }
+    });
+  }
+
+  updateColumnConfig(index: number, field: keyof ProjectBoardColumnConfigRequest, value: any) {
+    this.store.updateColumnConfig(index, field, value);
+  }
+
+  addColumnConfig() {
+    this.store.addColumnConfig();
+  }
+
+  removeColumnConfig(index: number) {
+    this.store.removeColumnConfig(index);
+  }
+
+  saveColumnConfig() {
+    this.store.saveColumnConfig();
   }
 }

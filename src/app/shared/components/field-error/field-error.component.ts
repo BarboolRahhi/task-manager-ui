@@ -19,8 +19,7 @@ import {
     `,
     styles: [' .error-size { font-size: 0.8rem; }  '],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    standalone: true,
-    imports: [],
+    imports: []
 })
 export class FieldErrorComponent implements OnInit {
   @Input()

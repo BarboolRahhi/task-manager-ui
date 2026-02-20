@@ -16,8 +16,8 @@ import { ButtonVariants, bootstrapButtonVariants } from '../../Utils/constant';
 type ButtonType = 'button' | 'submit';
 
 @Component({
-  selector: 'rb-button',
-  template: `
+    selector: 'rb-button',
+    template: `
     <button
       [type]="type"
       [class]="_computedClass()"
@@ -39,7 +39,7 @@ type ButtonType = 'button' | 'submit';
       </div>
     </button>
   `,
-  styles: `
+    styles: `
     .full {
       width: 100%;
     }
@@ -51,9 +51,8 @@ type ButtonType = 'button' | 'submit';
       box-shadow: 0 2px 6px 0 rgb(37 56 88 / 50%);
     }
   `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: true,
-  imports: [],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: []
 })
 export class ButtonComponent implements OnInit {
   public readonly userClass = input<ClassValue>('', { alias: 'class' });

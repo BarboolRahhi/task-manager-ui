@@ -6,8 +6,7 @@ import { AppComponent } from './app/app.component';
 import { NgChartsModule } from 'ng2-charts';
 import { ToastrModule } from 'ngx-toastr';
 import { provideAnimations } from '@angular/platform-browser/animations';
-import { CoreModule } from './app/core/core.module';
-import { BrowserModule, bootstrapApplication } from '@angular/platform-browser';
+import { bootstrapApplication } from '@angular/platform-browser';
 import {
   ActivatedRouteSnapshot,
   CanActivateFn,
@@ -16,7 +15,13 @@ import {
   provideRouter,
 } from '@angular/router';
 import { AuthService } from './app/core/services/auth.service';
-import { map } from 'rxjs/operators';
+import {
+  HTTP_INTERCEPTORS,
+  provideHttpClient,
+  withFetch,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
+import { TokenInterceptor } from './app/core/interceptors/token-interceptor.interceptor';
 
 export const AuthGuard: CanActivateFn = (
   next: ActivatedRouteSnapshot,
@@ -39,12 +44,12 @@ if (environment.production) {
 bootstrapApplication(AppComponent, {
   providers: [
     importProvidersFrom(
-      BrowserModule,
-      CoreModule,
       ToastrModule.forRoot(),
       NgChartsModule
     ),
     provideAnimations(),
+    provideHttpClient(withInterceptorsFromDi(), withFetch()),
+    { provide: HTTP_INTERCEPTORS, useClass: TokenInterceptor, multi: true },
     provideRouter([
       {
         path: '',
@@ -61,4 +66,4 @@ bootstrapApplication(AppComponent, {
       },
     ]),
   ],
-}).catch((err) => console.error(err));
+}).catch((err: unknown) => console.error(err));

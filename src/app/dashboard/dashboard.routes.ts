@@ -5,9 +5,11 @@ export const DASHBOARD_ROUTES: Routes = [
   {
     path: '',
     component: DashboardComponent,
+    data: { breadcrumb: 'Board' },
     children: [
       {
         path: 'project',
+        data: { breadcrumb: 'Projects' },
         loadChildren: () =>
           import('../project/project.routes').then((r) => r.PROJECT_ROUTES),
       },

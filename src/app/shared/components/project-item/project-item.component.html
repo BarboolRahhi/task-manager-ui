@@ -3,31 +3,17 @@
   <div class="card-body">
     <!-- project action menu -->
     <div class="dropdown card-widgets" style="float: right">
-      <a
-        class="dropdown-toggle arrow-none text-secondary"
-        data-bs-toggle="dropdown"
-        aria-expanded="true"
-      >
+      <a class="dropdown-toggle arrow-none text-secondary" data-bs-toggle="dropdown" aria-expanded="true">
         <i class="bx bx-dots-horizontal-rounded"></i>
       </a>
-      <div
-        class="dropdown-menu dropdown-menu-end border-0 shadow-lg"
-        data-popper-placement="bottom-end"
-        aria-labelledby="dropdownMenuButton"
-      >
-        <a
-          class="dropdown-item text-secondary"
-          data-bs-toggle="modal"
-          data-bs-target="#projectModal"
-          (click)="onMenuItemClick.emit(MENU_ITEM.EDIT)"
-        >
+      <div class="dropdown-menu dropdown-menu-end border-0 shadow-lg" data-popper-placement="bottom-end"
+        aria-labelledby="dropdownMenuButton">
+        <a class="dropdown-item text-secondary" data-bs-toggle="modal" data-bs-target="#projectModal"
+          (click)="onMenuItemClick.emit(MENU_ITEM.EDIT)">
           <i class="bx bx-edit-alt me-2"></i>Edit
         </a>
 
-        <a
-          class="dropdown-item text-secondary"
-          (click)="onMenuItemClick.emit(MENU_ITEM.DELETE)"
-        >
+        <a class="dropdown-item text-secondary" (click)="onMenuItemClick.emit(MENU_ITEM.DELETE)">
           <i class="bx bxs-trash me-2"></i>Delete
         </a>
       </div>
@@ -38,12 +24,9 @@
       <a (click)="onClick.emit()">{{ project.name }}</a>
     </h5>
 
-    <div
-      class="badge bg-success mb-3"
-      [ngClass]="project.isCompleted ? 'bg-success' : 'bg-info'"
-      style="font-size: 0.7rem"
-    >
-      {{ project.isCompleted ? "Finished" : "Ongoing" }}
+    <div class="badge bg-success mb-3" [ngClass]="project.completed ? 'bg-success' : 'bg-info'"
+      style="font-size: 0.7rem">
+      {{ project.completed ? "Finished" : "Ongoing" }}
     </div>
 
     <p class="text-muted mb-3">
@@ -53,29 +36,26 @@
     <!-- project detail-->
     <div class="d-flex justify-content-start align-items-center icon">
       <i class="bx bx-list-ul" style="font-size: 1.3rem"></i>
-      <strong class="mx-1">{{ project.taskDetails.totalTask }}</strong
-      >Tasks
+      <strong class="mx-1">{{ project.taskDetails.totalTasks }}</strong>Tasks
     </div>
 
+    @for (col of sortedColumnCounts; track col.boardColumnName) {
     <div class="mt-2">
       <!-- project progress-->
       <p class="mb-2 fw-bold text-secondary" style="font-size: 0.8rem">
-        Progress
-        <span class="float-end">{{ project.taskDetails.progress }}%</span>
+        {{ col.boardColumnName }}
+        <span class="float-end">{{ col.taskCount }}/{{ project.taskDetails.totalTasks }}</span>
       </p>
+
       <div class="progress progress-sm" style="height: 6px">
-        <div
-          class="progress-bar"
-          role="progressbar"
-          [attr.aria-valuenow]="project.taskDetails.progress"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          [ngStyle]="{ width: project.taskDetails.progress + '%' }"
-        ></div>
-        <!-- /.progress-bar -->
+        <div class="progress-bar" role="progressbar"
+          [style.width.%]="(col.taskCount / (project.taskDetails.totalTasks || 1)) * 100"
+          [style.background-color]="col.color" [title]="col.boardColumnName + ': ' + col.taskCount"></div>
       </div>
       <!-- /.progress -->
     </div>
+    }
   </div>
+
 </div>
 <!-- end card-->

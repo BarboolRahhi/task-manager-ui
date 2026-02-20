@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { BreadcrumbNavbarComponent } from './breadcrumb-navbar.component';
+import { RouterTestingModule } from '@angular/router/testing';
 
 describe('BreadcrumbNavbarComponent', () => {
   let component: BreadcrumbNavbarComponent;
@@ -8,9 +8,9 @@ describe('BreadcrumbNavbarComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ BreadcrumbNavbarComponent ]
+      imports: [BreadcrumbNavbarComponent, RouterTestingModule]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(BreadcrumbNavbarComponent);
     component = fixture.componentInstance;

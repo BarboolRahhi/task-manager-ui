@@ -16,20 +16,19 @@ import { Router, RouterLink } from '@angular/router';
 import { LogoComponent } from '../../shared/components/logo/logo.component';
 
 @Component({
-  selector: 'app-login',
-  templateUrl: './login.component.html',
-  styleUrls: ['./login.component.scss'],
-  standalone: true,
-  imports: [
-    LogoComponent,
-    RouterLink,
-    ReactiveFormsModule,
-    FormFieldComponent,
-    NgClass,
-    FieldErrorComponent,
-    ButtonComponent,
-    AsyncPipe,
-  ],
+    selector: 'app-login',
+    templateUrl: './login.component.html',
+    styleUrls: ['./login.component.scss'],
+    imports: [
+        LogoComponent,
+        RouterLink,
+        ReactiveFormsModule,
+        FormFieldComponent,
+        NgClass,
+        FieldErrorComponent,
+        ButtonComponent,
+        AsyncPipe,
+    ]
 })
 export class LoginComponent implements OnInit {
   formBuilder = inject(FormBuilder);

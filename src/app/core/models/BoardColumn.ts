@@ -1,6 +1,6 @@
 export interface BoardColumn<T> {
   id: string;
   name: string;
-  // itemCount: number;
+  color?: string;
   data: T[];
 }

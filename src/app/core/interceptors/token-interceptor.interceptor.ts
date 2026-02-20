@@ -18,7 +18,7 @@ export class TokenInterceptor implements HttpInterceptor {
     private jwtService: JwtService,
     private router: Router,
     private authService: AuthService
-  ) {}
+  ) { }
 
   intercept(
     request: HttpRequest<unknown>,
